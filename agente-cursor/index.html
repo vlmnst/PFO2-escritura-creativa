@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller de Escritura Creativa — Diario Biométrico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone: '#fdfbf7',
+            paper: '#f4f1ea',
+            charcoal: '#1e1e1e',
+            ink: '#2a2a2a',
+            border: '#d4cfc4',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #fdfbf7;
+      color: #1e1e1e;
+    }
+
+    ::selection {
+      background: rgba(30, 30, 30, 0.12);
+    }
+
+    .paper-texture {
+      background-color: #fdfbf7;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(212, 207, 196, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(212, 207, 196, 0.1) 0%, transparent 40%);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: opacity 0.25s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: #1e1e1e;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .diary-sheet {
+      position: relative;
+      min-height: 520px;
+      background: #fdfbf7;
+      border: 1px solid #d4cfc4;
+      overflow: hidden;
+    }
+
+    #sketchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #diaryTextarea {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      width: 100%;
+      min-height: 520px;
+      padding: 2.5rem 2rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.85;
+      color: #1e1e1e;
+      caret-color: #1e1e1e;
+    }
+
+    #diaryTextarea::placeholder {
+      color: rgba(30, 30, 30, 0.35);
+      font-style: italic;
+    }
+
+    #diaryLockOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(253, 251, 247, 0.72);
+      transition: opacity 0.35s ease, backdrop-filter 0.35s ease;
+    }
+
+    #diaryLockOverlay.unlocked {
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+
+    #hiddenVideo {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      top: -9999px;
+      left: -9999px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.875rem 2rem;
+      border: 1px solid #1e1e1e;
+      background: transparent;
+      color: #1e1e1e;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.3s ease, color 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #1e1e1e;
+      color: #fdfbf7;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.625rem 1.25rem;
+      border: 1px solid #d4cfc4;
+      background: transparent;
+      color: #1e1e1e;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      transition: border-color 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: #1e1e1e;
+      background: rgba(30, 30, 30, 0.03);
+    }
+
+    .prompt-box {
+      border-left: 2px solid #1e1e1e;
+      padding-left: 1.25rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.125rem;
+      line-height: 1.7;
+      color: #2a2a2a;
+      min-height: 3rem;
+      transition: opacity 0.4s ease;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.5rem;
+      transition: background 0.3s ease;
+    }
+
+    .status-dot.active { background: #4a7c59; }
+    .status-dot.warning { background: #b8860b; }
+    .status-dot.locked { background: #8b4513; }
+    .status-dot.inactive { background: #999; }
+
+    .testimonial-card {
+      border-top: 1px solid #d4cfc4;
+      padding-top: 1.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 0;
+      border: none;
+      border-bottom: 1px solid #d4cfc4;
+      background: transparent;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.9375rem;
+      color: #1e1e1e;
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .form-input:focus {
+      border-bottom-color: #1e1e1e;
+    }
+
+    .form-input::placeholder {
+      color: rgba(30, 30, 30, 0.4);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: #1e1e1e;
+      margin: 0 auto;
+    }
+
+    #fallbackPanel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    #fallbackPanel.visible {
+      max-height: 200px;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased paper-texture">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-bone/90 backdrop-blur-sm border-b border-border">
+    <nav class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="#inicio" class="font-serif text-xl tracking-wide text-charcoal">Atelier Scriptum</a>
+      <ul class="hidden md:flex items-center gap-8 text-sm tracking-wide">
+        <li><a href="#inicio" class="nav-link text-charcoal/80 hover:text-charcoal">Inicio</a></li>
+        <li><a href="#taller" class="nav-link text-charcoal/80 hover:text-charcoal">Taller</a></li>
+        <li><a href="#privacidad" class="nav-link text-charcoal/80 hover:text-charcoal">Privacidad</a></li>
+        <li><a href="#testimonios" class="nav-link text-charcoal/80 hover:text-charcoal">Testimonios</a></li>
+        <li><a href="#contacto" class="nav-link text-charcoal/80 hover:text-charcoal">Contacto</a></li>
+      </ul>
+      <button id="mobileMenuBtn" class="md:hidden text-charcoal text-sm tracking-wide" aria-label="Abrir menú">Menú</button>
+    </nav>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-border bg-bone px-6 py-4">
+      <ul class="flex flex-col gap-4 text-sm tracking-wide">
+        <li><a href="#inicio" class="text-charcoal/80 hover:text-charcoal mobile-nav-link">Inicio</a></li>
+        <li><a href="#taller" class="text-charcoal/80 hover:text-charcoal mobile-nav-link">Taller</a></li>
+        <li><a href="#privacidad" class="text-charcoal/80 hover:text-charcoal mobile-nav-link">Privacidad</a></li>
+        <li><a href="#testimonios" class="text-charcoal/80 hover:text-charcoal mobile-nav-link">Testimonios</a></li>
+        <li><a href="#contacto" class="text-charcoal/80 hover:text-charcoal mobile-nav-link">Contacto</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="pt-20">
+
+    <!-- HERO -->
+    <section id="inicio" class="min-h-[85vh] flex items-center justify-center px-6 py-24">
+      <div class="max-w-3xl text-center fade-in">
+        <p class="text-xs tracking-[0.25em] uppercase text-charcoal/50 mb-8">Taller de Escritura Creativa</p>
+        <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl leading-tight text-charcoal mb-8 font-medium">
+          Tu mente, tus reglas.<br>
+          <span class="italic font-normal">Un espacio de escritura blindado por tu mirada</span>
+        </h1>
+        <p class="text-charcoal/60 text-lg leading-relaxed max-w-xl mx-auto mb-12 font-light">
+          Descubre un diario digital que solo responde a ti. Escribe con libertad absoluta,
+          sabiendo que tus palabras desaparecen ante cualquier mirada ajena.
+        </p>
+        <a href="#diario" class="btn-primary">Activar mi diario</a>
+      </div>
+    </section>
+
+    <!-- TALLER -->
+    <section id="taller" class="px-6 py-24 border-t border-border">
+      <div class="max-w-3xl mx-auto">
+        <div class="divider mb-12"></div>
+        <h2 class="font-serif text-3xl md:text-4xl text-charcoal mb-8 text-center">El Taller</h2>
+        <div class="space-y-6 text-charcoal/75 leading-relaxed text-base md:text-lg font-light">
+          <p>
+            Atelier Scriptum es un espacio de formación literaria para quienes buscan ir más allá
+            de la técnica. Durante doce semanas, exploramos la voz interior, la estructura narrativa
+            y el silencio creativo que precede a toda obra memorable.
+          </p>
+          <p>
+            Nuestro enfoque combina la tradición del taller literario —lecturas cruzadas, ejercicios
+            de precisión, feedback honesto— con herramientas experimentales que respetan la intimidad
+            del proceso creativo.
+          </p>
+          <p>
+            El diario biométrico que encontrarás más abajo nació de una pregunta simple:
+            <em class="font-serif text-charcoal">¿Qué escribirías si supieras que nadie más puede leerlo?</em>
+            Esta hoja digital se desbloquea únicamente con tu rostro. Sin servidores, sin nube,
+            sin testigos. Solo tú, el papel y la palabra.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACIDAD -->
+    <section id="privacidad" class="px-6 py-24 bg-paper border-t border-border">
+      <div class="max-w-3xl mx-auto">
+        <div class="divider mb-12"></div>
+        <h2 class="font-serif text-3xl md:text-4xl text-charcoal mb-8 text-center">Aviso de Privacidad</h2>
+        <div class="space-y-6 text-charcoal/75 leading-relaxed text-base font-light">
+          <p>
+            <strong class="font-medium text-charcoal">Todo el reconocimiento facial ocurre exclusivamente en tu navegador.</strong>
+            Ningún dato biométrico, imagen de cámara ni texto del diario se envía a servidores externos.
+            Tu perfil facial se almacena como un vector numérico en el almacenamiento local de tu dispositivo.
+          </p>
+          <p>
+            <strong class="font-medium text-charcoal">Advertencia importante:</strong> el contenido de tu diario
+            desaparecerá de forma instantánea si tapas la cámara, si te alejas del campo de visión o si
+            otra persona mira la pantalla. El sistema compara continuamente tu rostro con el perfil registrado
+            y bloquea el texto ante cualquier discrepancia.
+          </p>
+          <p>
+            Esta tecnología es experimental y está diseñada para proteger tu intimidad creativa, no para
+            sustituir medidas de seguridad profesionales. Úsala con consciencia y disfruta de la rareza
+            de escribir sobre un papel que te reconoce.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DIARY -->
+    <section id="diario" class="px-6 py-24 border-t border-border">
+      <div class="max-w-4xl mx-auto">
+        <div class="divider mb-12"></div>
+        <h2 class="font-serif text-3xl md:text-4xl text-charcoal mb-4 text-center">Diario Personal Biométrico</h2>
+        <p class="text-center text-charcoal/55 text-sm mb-10 font-light">
+          Activa la cámara para registrar tu rostro y comenzar a escribir sobre tu propio retrato a lápiz.
+        </p>
+
+        <!-- Controls -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center text-sm text-charcoal/70">
+            <span id="statusDot" class="status-dot inactive"></span>
+            <span id="statusText">Sistema inactivo</span>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="activateBtn" class="btn-primary text-xs py-2 px-5">Activar cámara</button>
+            <button id="inspireBtn" class="btn-secondary" disabled>Pedir inspiración</button>
+            <button id="saveBtn" class="btn-secondary" disabled>Guardar entrada</button>
+          </div>
+        </div>
+
+        <!-- Fallback -->
+        <div class="mb-6">
+          <button id="toggleFallbackBtn" class="text-xs text-charcoal/45 underline underline-offset-4 hover:text-charcoal/70 transition-colors">
+            ¿Sin cámara? Usar acceso alternativo
+          </button>
+          <div id="fallbackPanel" class="mt-4">
+            <div class="flex gap-3 items-end">
+              <div class="flex-1">
+                <label for="fallbackPassword" class="text-xs text-charcoal/50 block mb-2">Contraseña de acceso</label>
+                <input type="password" id="fallbackPassword" class="form-input" placeholder="Introduce la contraseña">
+              </div>
+              <button id="fallbackSubmitBtn" class="btn-secondary whitespace-nowrap">Desbloquear</button>
+            </div>
+            <p id="fallbackError" class="text-xs text-red-800/70 mt-2 hidden">Contraseña incorrecta. Inténtalo de nuevo.</p>
+          </div>
+        </div>
+
+        <!-- Prompt display -->
+        <div id="promptContainer" class="mb-6 hidden">
+          <p class="text-xs tracking-widest uppercase text-charcoal/40 mb-2">Inspiración según tu expresión</p>
+          <div id="promptBox" class="prompt-box"></div>
+        </div>
+
+        <!-- Diary Sheet -->
+        <div class="diary-sheet">
+          <canvas id="sketchCanvas"></canvas>
+          <textarea
+            id="diaryTextarea"
+            placeholder="Cuando tu rostro sea reconocido, tus palabras aparecerán aquí como tinta sobre papel..."
+            disabled
+            spellcheck="true"
+          ></textarea>
+          <div id="diaryLockOverlay">
+            <div class="text-center px-8">
+              <p class="font-serif text-2xl text-charcoal/80 mb-2" id="lockMessage">Diario Bloqueado</p>
+              <p class="text-sm text-charcoal/50 font-light" id="lockSubMessage">Activa la cámara para comenzar</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="saveConfirmation" class="text-xs text-charcoal/40 mt-4 text-center opacity-0 transition-opacity duration-500">
+          Entrada guardada en tu dispositivo.
+        </p>
+      </div>
+    </section>
+
+    <!-- TESTIMONIOS -->
+    <section id="testimonios" class="px-6 py-24 bg-paper border-t border-border">
+      <div class="max-w-4xl mx-auto">
+        <div class="divider mb-12"></div>
+        <h2 class="font-serif text-3xl md:text-4xl text-charcoal mb-16 text-center">Testimonios</h2>
+        <div class="grid md:grid-cols-3 gap-12 md:gap-8">
+          <article class="testimonial-card">
+            <p class="font-serif text-lg italic text-charcoal/80 leading-relaxed mb-6">
+              "Por primera vez escribí sin imaginar a un lector sobre mi hombro. El diario biométrico
+              me devolvió una honestidad que creía perdida."
+            </p>
+            <p class="text-sm text-charcoal/50">— Elena Morales, novelista</p>
+          </article>
+          <article class="testimonial-card">
+            <p class="font-serif text-lg italic text-charcoal/80 leading-relaxed mb-6">
+              "El taller me enseñó técnica; la hoja inteligente me enseñó a escuchar mi propia voz.
+              Bloquear el texto cuando alguien pasa detrás es una experiencia única."
+            </p>
+            <p class="text-sm text-charcoal/50">— Tomás Herrera, guionista</p>
+          </article>
+          <article class="testimonial-card">
+            <p class="font-serif text-lg italic text-charcoal/80 leading-relaxed mb-6">
+              "Llevaba años con el bloqueo del escritor. Las indicaciones según mi expresión facial
+              me sacaron de la parálisis en minutos. Un taller transformador."
+            </p>
+            <p class="text-sm text-charcoal/50">— Lucía Vargas, poeta</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="px-6 py-24 border-t border-border">
+      <div class="max-w-xl mx-auto">
+        <div class="divider mb-12"></div>
+        <h2 class="font-serif text-3xl md:text-4xl text-charcoal mb-3 text-center">Inscripción a los Talleres de Escritura</h2>
+        <p class="text-center text-charcoal/55 text-sm mb-12 font-light">
+          Completa el formulario y nos pondremos en contacto contigo para confirmar tu plaza.
+        </p>
+        <form id="registrationForm" class="space-y-8">
+          <div>
+            <label for="nombre" class="text-xs tracking-widest uppercase text-charcoal/45 block mb-2">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" class="form-input" placeholder="Tu nombre" required>
+          </div>
+          <div>
+            <label for="email" class="text-xs tracking-widest uppercase text-charcoal/45 block mb-2">Correo electrónico</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="tu@correo.com" required>
+          </div>
+          <div>
+            <label for="telefono" class="text-xs tracking-widest uppercase text-charcoal/45 block mb-2">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" class="form-input" placeholder="+34 600 000 000">
+          </div>
+          <div>
+            <label for="experiencia" class="text-xs tracking-widest uppercase text-charcoal/45 block mb-2">Experiencia previa en escritura</label>
+            <select id="experiencia" name="experiencia" class="form-input cursor-pointer" required>
+              <option value="" disabled selected>Selecciona una opción</option>
+              <option value="principiante">Principiante — recién empiezo</option>
+              <option value="intermedio">Intermedio — he escrito antes</option>
+              <option value="avanzado">Avanzado — tengo obras publicadas</option>
+            </select>
+          </div>
+          <div>
+            <label for="motivacion" class="text-xs tracking-widest uppercase text-charcoal/45 block mb-2">¿Qué te motiva a inscribirte?</label>
+            <textarea id="motivacion" name="motivacion" rows="3" class="form-input resize-none" placeholder="Cuéntanos brevemente..." required></textarea>
+          </div>
+          <div class="pt-4 text-center">
+            <button type="submit" class="btn-primary w-full sm:w-auto">Enviar inscripción</button>
+          </div>
+          <p id="formSuccess" class="text-sm text-center text-charcoal/60 hidden">
+            Gracias por tu interés. Hemos recibido tu solicitud y te contactaremos pronto.
+          </p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-border px-6 py-12 bg-paper">
+    <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <p class="font-serif text-lg text-charcoal">Atelier Scriptum</p>
+      <div class="flex gap-6 text-sm text-charcoal/50">
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-charcoal transition-colors">Instagram</a>
+        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="hover:text-charcoal transition-colors">Twitter</a>
+        <a href="mailto:info@atelierscriptum.com" class="hover:text-charcoal transition-colors">Correo</a>
+      </div>
+      <p class="text-xs text-charcoal/40">&copy; 2026 Atelier Scriptum. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <video id="hiddenVideo" autoplay muted playsinline></video>
+
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+      const MATCH_THRESHOLD = 0.55;
+      const OWNER_KEY = 'atelier_scriptum_owner';
+      const DIARY_KEY = 'atelier_scriptum_diary';
+      const FALLBACK_PASSWORD = 'admin123';
+
+      const hiddenVideo = document.getElementById('hiddenVideo');
+      const sketchCanvas = document.getElementById('sketchCanvas');
+      const sketchCtx = sketchCanvas.getContext('2d');
+      const diaryTextarea = document.getElementById('diaryTextarea');
+      const diaryLockOverlay = document.getElementById('diaryLockOverlay');
+      const lockMessage = document.getElementById('lockMessage');
+      const lockSubMessage = document.getElementById('lockSubMessage');
+      const activateBtn = document.getElementById('activateBtn');
+      const inspireBtn = document.getElementById('inspireBtn');
+      const saveBtn = document.getElementById('saveBtn');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const promptContainer = document.getElementById('promptContainer');
+      const promptBox = document.getElementById('promptBox');
+      const saveConfirmation = document.getElementById('saveConfirmation');
+      const toggleFallbackBtn = document.getElementById('toggleFallbackBtn');
+      const fallbackPanel = document.getElementById('fallbackPanel');
+      const fallbackPassword = document.getElementById('fallbackPassword');
+      const fallbackSubmitBtn = document.getElementById('fallbackSubmitBtn');
+      const fallbackError = document.getElementById('fallbackError');
+      const registrationForm = document.getElementById('registrationForm');
+      const formSuccess = document.getElementById('formSuccess');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      let modelsLoaded = false;
+      let cameraActive = false;
+      let fallbackMode = false;
+      let isUnlocked = false;
+      let ownerDescriptor = null;
+      let detectionLoopId = null;
+      let sketchLoopId = null;
+      let lastExpressions = null;
+      let offscreenCanvas = null;
+      let offscreenCtx = null;
+      let processingCanvas = null;
+      let processingCtx = null;
+
+      const promptsByEmotion = {
+        angry: [
+          'Escribe la carta que nunca enviaste a quien te hirió. No la edites: deja que arda.',
+          'Describe un incendio que no consume madera, sino recuerdos.',
+          'Tu furia es un personaje. Ponle nombre y dale la primera réplica.',
+        ],
+        sad: [
+          'Escribe sobre la última vez que lloraste sin que nadie lo supiera.',
+          'Hay una habitación vacía dentro de ti. ¿Qué muebles quedaron?',
+          'Describe la lluvia desde la ventana de alguien que ya no está.',
+        ],
+        fearful: [
+          'Nombra tu miedo más antiguo y conviértelo en un animal. ¿Dónde duerme?',
+          'Escribe la escena que siempre evitaste. Hoy, una sola frase.',
+          'Hay un ruido en la oscuridad. Acércate con la pluma, no con la luz.',
+        ],
+        disgusted: [
+          'Describe algo hermoso que te provoca rechazo. ¿Por qué?',
+          'Escribe sobre una costumbre que todos aplauden y tú secretamente detestas.',
+          'Hay una verdad podrida bajo una alfombra elegante. Levántala una esquina.',
+        ],
+        surprised: [
+          'Alguien acaba de decirte algo que cambia todo. ¿Qué fue?',
+          'Escribe el instante exacto en que comprendiste que nada sería igual.',
+          'Una puerta se abre donde no había pared. ¿Qué hay al otro lado?',
+        ],
+        happy: [
+          'Describe un instante de alegría tan pequeño que casi nadie lo notó.',
+          'Escribe la escena de apertura de la historia más luminosa que puedas imaginar.',
+          'Tu personaje acaba de reír. ¿De qué? Escribe esa risa.',
+        ],
+        neutral: [
+          'Un extraño te mira fijamente en el metro. ¿Qué secretos cree que guardas?',
+          'Escribe la primera línea de un misterio sin resolver. No expliques nada.',
+          'Hay un objeto olvidado en un cajón. Ábrelo y describe lo que encuentras.',
+        ],
+      };
+
+      function resizeSketchCanvas() {
+        const sheet = sketchCanvas.parentElement;
+        const rect = sheet.getBoundingClientRect();
+        sketchCanvas.width = rect.width;
+        sketchCanvas.height = rect.height;
+      }
+
+      function loadOwnerDescriptor() {
+        const stored = localStorage.getItem(OWNER_KEY);
+        if (stored) {
+          try {
+            ownerDescriptor = new Float32Array(JSON.parse(stored));
+            return true;
+          } catch (e) {
+            ownerDescriptor = null;
+            return false;
+          }
+        }
+        return false;
+      }
+
+      function saveOwnerDescriptor(descriptor) {
+        localStorage.setItem(OWNER_KEY, JSON.stringify(Array.from(descriptor)));
+        ownerDescriptor = descriptor;
+      }
+
+      function loadDiaryEntry() {
+        return localStorage.getItem(DIARY_KEY) || '';
+      }
+
+      function saveDiaryEntry(text) {
+        localStorage.setItem(DIARY_KEY, text);
+      }
+
+      function setStatus(type, message) {
+        statusDot.className = 'status-dot ' + type;
+        statusText.textContent = message;
+      }
+
+      function lockDiary(message, subMessage) {
+        isUnlocked = false;
+        diaryLockOverlay.classList.remove('unlocked');
+        lockMessage.textContent = message || 'Diario Bloqueado';
+        lockSubMessage.textContent = subMessage || '';
+        diaryTextarea.disabled = true;
+        inspireBtn.disabled = !cameraActive && !fallbackMode;
+        saveBtn.disabled = true;
+      }
+
+      function unlockDiary() {
+        isUnlocked = true;
+        diaryLockOverlay.classList.add('unlocked');
+        diaryTextarea.disabled = false;
+        inspireBtn.disabled = false;
+        saveBtn.disabled = false;
+        const saved = loadDiaryEntry();
+        if (saved && !diaryTextarea.value) {
+          diaryTextarea.value = saved;
+        }
+      }
+
+      function showSaveConfirmation() {
+        saveConfirmation.style.opacity = '1';
+        setTimeout(function () {
+          saveConfirmation.style.opacity = '0';
+        }, 3000);
+      }
+
+      async function loadModels() {
+        if (modelsLoaded) return;
+        setStatus('warning', 'Cargando modelos biométricos...');
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+          faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
+        ]);
+        modelsLoaded = true;
+      }
+
+      async function startCamera() {
+        try {
+          await loadModels();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false,
+          });
+          hiddenVideo.srcObject = stream;
+          await hiddenVideo.play();
+          cameraActive = true;
+          fallbackMode = false;
+          activateBtn.textContent = 'Cámara activa';
+          activateBtn.disabled = true;
+          setStatus('warning', 'Escaneando rostro...');
+          resizeSketchCanvas();
+          startSketchLoop();
+          startDetectionLoop();
+        } catch (err) {
+          setStatus('locked', 'No se pudo acceder a la cámara');
+          lockDiary('Diario Bloqueado', 'Permite el acceso a la cámara o usa el acceso alternativo.');
+        }
+      }
+
+      function getDominantExpression(expressions) {
+        let maxKey = 'neutral';
+        let maxVal = 0;
+        for (const key in expressions) {
+          if (expressions[key] > maxVal) {
+            maxVal = expressions[key];
+            maxKey = key;
+          }
+        }
+        return maxKey;
+      }
+
+      function getRandomPrompt(emotion) {
+        const pool = promptsByEmotion[emotion] || promptsByEmotion.neutral;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function applyPencilSketch(sourceVideo, targetCanvas, targetCtx) {
+        const w = targetCanvas.width;
+        const h = targetCanvas.height;
+        if (w === 0 || h === 0) return;
+
+        if (!offscreenCanvas) {
+          offscreenCanvas = document.createElement('canvas');
+          offscreenCtx = offscreenCanvas.getContext('2d');
+        }
+        if (!processingCanvas) {
+          processingCanvas = document.createElement('canvas');
+          processingCtx = processingCanvas.getContext('2d');
+        }
+
+        offscreenCanvas.width = w;
+        offscreenCanvas.height = h;
+        processingCanvas.width = w;
+        processingCanvas.height = h;
+
+        offscreenCtx.save();
+        offscreenCtx.translate(w, 0);
+        offscreenCtx.scale(-1, 1);
+        offscreenCtx.drawImage(sourceVideo, 0, 0, w, h);
+        offscreenCtx.restore();
+
+        const srcData = offscreenCtx.getImageData(0, 0, w, h);
+        const dstData = processingCtx.createImageData(w, h);
+        const src = srcData.data;
+        const dst = dstData.data;
+        const gray = new Float32Array(w * h);
+
+        for (let i = 0, p = 0; i < src.length; i += 4, p++) {
+          gray[p] = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+        }
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            const gx =
+              -gray[idx - w - 1] + gray[idx - w + 1] +
+              -2 * gray[idx - 1] + 2 * gray[idx + 1] +
+              -gray[idx + w - 1] + gray[idx + w + 1];
+            const gy =
+              -gray[idx - w - 1] - 2 * gray[idx - w] - gray[idx - w + 1] +
+              gray[idx + w - 1] + 2 * gray[idx + w] + gray[idx + w + 1];
+            const magnitude = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 1.4);
+            const inverted = 255 - magnitude;
+            const di = idx * 4;
+            dst[di] = inverted * 0.15;
+            dst[di + 1] = inverted * 0.14;
+            dst[di + 2] = inverted * 0.13;
+            dst[di + 3] = magnitude > 20 ? Math.min(180, magnitude * 0.9) : 0;
+          }
+        }
+
+        processingCtx.putImageData(dstData, 0, 0);
+        targetCtx.clearRect(0, 0, w, h);
+        targetCtx.drawImage(processingCanvas, 0, 0);
+      }
+
+      function startSketchLoop() {
+        if (sketchLoopId) return;
+        function sketchFrame() {
+          if (cameraActive && hiddenVideo.readyState >= 2) {
+            applyPencilSketch(hiddenVideo, sketchCanvas, sketchCtx);
+          }
+          sketchLoopId = requestAnimationFrame(sketchFrame);
+        }
+        sketchFrame();
+      }
+
+      function stopSketchLoop() {
+        if (sketchLoopId) {
+          cancelAnimationFrame(sketchLoopId);
+          sketchLoopId = null;
+        }
+        sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+      }
+
+      async function detectAndVerify() {
+        if (!cameraActive || !modelsLoaded) return;
+
+        const detection = await faceapi
+          .detectSingleFace(hiddenVideo, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+          .withFaceLandmarks()
+          .withFaceDescriptor()
+          .withFaceExpressions();
+
+        if (!detection) {
+          lockDiary('Diario Bloqueado - Rostro no detectado', 'Coloca tu rostro frente a la cámara para continuar.');
+          setStatus('locked', 'Rostro no detectado');
+          return;
+        }
+
+        lastExpressions = detection.expressions;
+
+        if (!ownerDescriptor) {
+          saveOwnerDescriptor(detection.descriptor);
+          unlockDiary();
+          setStatus('active', 'Propietario registrado — diario desbloqueado');
+          lockSubMessage.textContent = '';
+          return;
+        }
+
+        const distance = faceapi.euclideanDistance(detection.descriptor, ownerDescriptor);
+
+        if (distance > MATCH_THRESHOLD) {
+          lockDiary('Diario Bloqueado', 'Rostro no autorizado. Solo el propietario puede leer este diario.');
+          setStatus('locked', 'Rostro no autorizado');
+          return;
+        }
+
+        if (!isUnlocked) {
+          unlockDiary();
+        }
+        setStatus('active', 'Propietario verificado — escribiendo');
+      }
+
+      function startDetectionLoop() {
+        if (detectionLoopId) return;
+        function loop() {
+          if (cameraActive) {
+            detectAndVerify().catch(function () {
+              lockDiary('Diario Bloqueado - Rostro no detectado', 'Error en la detección. Revisa la cámara.');
+              setStatus('locked', 'Error de detección');
+            });
+          }
+          detectionLoopId = setTimeout(loop, 400);
+        }
+        loop();
+      }
+
+      function stopDetectionLoop() {
+        if (detectionLoopId) {
+          clearTimeout(detectionLoopId);
+          detectionLoopId = null;
+        }
+      }
+
+      function activateFallback() {
+        fallbackMode = true;
+        cameraActive = false;
+        stopDetectionLoop();
+        stopSketchLoop();
+        if (hiddenVideo.srcObject) {
+          hiddenVideo.srcObject.getTracks().forEach(function (track) { track.stop(); });
+          hiddenVideo.srcObject = null;
+        }
+        unlockDiary();
+        setStatus('active', 'Acceso alternativo activo');
+        activateBtn.textContent = 'Activar cámara';
+        activateBtn.disabled = false;
+      }
+
+      activateBtn.addEventListener('click', function () {
+        if (!cameraActive) {
+          lockDiary('Diario Bloqueado', 'Iniciando reconocimiento facial...');
+          startCamera();
+        }
+      });
+
+      inspireBtn.addEventListener('click', function () {
+        if (!isUnlocked) return;
+        let emotion = 'neutral';
+        if (lastExpressions) {
+          emotion = getDominantExpression(lastExpressions);
+        } else if (fallbackMode) {
+          emotion = 'neutral';
+        }
+        const prompt = getRandomPrompt(emotion);
+        promptContainer.classList.remove('hidden');
+        promptBox.style.opacity = '0';
+        setTimeout(function () {
+          promptBox.textContent = prompt;
+          promptBox.style.opacity = '1';
+        }, 150);
+      });
+
+      saveBtn.addEventListener('click', function () {
+        if (!isUnlocked) return;
+        saveDiaryEntry(diaryTextarea.value);
+        showSaveConfirmation();
+      });
+
+      toggleFallbackBtn.addEventListener('click', function () {
+        fallbackPanel.classList.toggle('visible');
+      });
+
+      fallbackSubmitBtn.addEventListener('click', function () {
+        if (fallbackPassword.value === FALLBACK_PASSWORD) {
+          fallbackError.classList.add('hidden');
+          activateFallback();
+          fallbackPanel.classList.remove('visible');
+        } else {
+          fallbackError.classList.remove('hidden');
+        }
+      });
+
+      fallbackPassword.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          fallbackSubmitBtn.click();
+        }
+      });
+
+      registrationForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        formSuccess.classList.remove('hidden');
+        registrationForm.querySelector('button[type="submit"]').disabled = true;
+      });
+
+      mobileMenuBtn.addEventListener('click', function () {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+
+      window.addEventListener('resize', resizeSketchCanvas);
+
+      loadOwnerDescriptor();
+      lockDiary('Diario Bloqueado', 'Activa la cámara para comenzar');
+      setStatus('inactive', 'Sistema inactivo');
+      resizeSketchCanvas();
+    })();
+  </script>
+</body>
+</html>

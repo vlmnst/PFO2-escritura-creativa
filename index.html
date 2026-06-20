@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal de Acceso | PFO2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+
+      body {
+        font-family:
+          "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino,
+          "URW Palladio L", serif;
+        background-color: #fdfbf7;
+        color: #1e1e1e;
+        background-image:
+          radial-gradient(
+            circle at 12% 18%,
+            rgba(30, 30, 30, 0.03) 0,
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 90% 88%,
+            rgba(30, 30, 30, 0.028) 0,
+            transparent 34%
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(30, 30, 30, 0.02),
+            rgba(30, 30, 30, 0.02) 1px,
+            transparent 1px,
+            transparent 24px
+          );
+      }
+    </style>
+  </head>
+  <body class="min-h-screen antialiased">
+    <main
+      class="mx-auto flex min-h-screen max-w-4xl items-center px-5 py-14 sm:px-8"
+    >
+      <section
+        class="w-full rounded-3xl border border-[#1e1e1e]/10 bg-[#fdfbf7]/95 p-7 shadow-[0_20px_70px_-45px_rgba(30,30,30,0.5)] backdrop-blur-sm sm:p-10"
+      >
+        <header class="border-b border-[#1e1e1e]/15 pb-8 text-center">
+          <p
+            class="text-xs uppercase tracking-[0.28em] text-[#1e1e1e]/70 sm:text-sm"
+          >
+            IFTS N.° 29 - Ministerio de Educación
+          </p>
+          <h1 class="mt-4 text-2xl leading-tight text-[#1e1e1e] sm:text-4xl">
+            Práctica Formativa Obligatoria 2: Prompt Engineering en Agentes de
+            IA
+          </h1>
+        </header>
+
+        <section
+          class="mt-8 rounded-2xl border border-[#1e1e1e]/12 bg-[#fffefb]/80 p-5 sm:p-6"
+        >
+          <h2 class="text-sm uppercase tracking-[0.2em] text-[#1e1e1e]/65">
+            Datos del estudiante
+          </h2>
+          <div class="mt-4 space-y-2 text-sm sm:text-base">
+            <p>
+              <span class="font-semibold">Nombre del Estudiante:</span> Valeria
+              Mansueto Galeano
+            </p>
+            <p>
+              <span class="font-semibold">Asignatura / Comisión:</span> 2° D
+            </p>
+            <p><span class="font-semibold">Año:</span> 2026</p>
+          </div>
+        </section>
+
+        <section class="mt-8 grid gap-4 sm:gap-5">
+          <button
+            type="button"
+            id="abrirPrompt"
+            class="group rounded-2xl border border-[#1e1e1e]/18 bg-[#fdfbf7] px-5 py-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#1e1e1e]/45 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1e1e]/40"
+          >
+            <p class="text-lg font-semibold">
+              Texto Plano del Prompt Utilizado
+            </p>
+            <p class="mt-1 text-sm text-[#1e1e1e]/70">
+              Ver contenido sin salir del portal
+            </p>
+          </button>
+
+          <a
+            href="./agente-cursor/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group rounded-2xl border border-[#1e1e1e]/18 bg-[#fdfbf7] px-5 py-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#1e1e1e]/45 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1e1e]/40"
+          >
+            <p class="text-lg font-semibold">Landing Page - Cursor</p>
+            <p class="mt-1 text-sm text-[#1e1e1e]/72">
+              Agente: Cursor | Modelo: [EJ. CLAUDE 3.5 SONNET]
+            </p>
+          </a>
+
+          <a
+            href="./agente-codex/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group rounded-2xl border border-[#1e1e1e]/18 bg-[#fdfbf7] px-5 py-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#1e1e1e]/45 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1e1e]/40"
+          >
+            <p class="text-lg font-semibold">Landing Page - Codex</p>
+            <p class="mt-1 text-sm text-[#1e1e1e]/72">
+              Agente: Codex | Modelo: [EJ. GPT-4O]
+            </p>
+          </a>
+        </section>
+      </section>
+    </main>
+
+    <dialog
+      id="modalPrompt"
+      class="fixed inset-0 z-50 hidden h-full w-full max-w-none bg-transparent p-0"
+      aria-labelledby="tituloModalPrompt"
+    >
+      <div id="fondoModalPrompt" class="absolute inset-0 bg-[#1e1e1e]/55"></div>
+
+      <div
+        class="relative mx-auto flex min-h-screen max-w-4xl items-center px-4 py-6 sm:px-8"
+      >
+        <section
+          class="w-full rounded-3xl border border-[#1e1e1e]/15 bg-[#fffefb] shadow-[0_24px_80px_-40px_rgba(30,30,30,0.6)]"
+        >
+          <header
+            class="flex items-center justify-between border-b border-[#1e1e1e]/10 px-5 py-4 sm:px-7"
+          >
+            <h2 id="tituloModalPrompt" class="text-lg font-semibold sm:text-xl">
+              Texto Plano del Prompt Utilizado
+            </h2>
+            <button
+              type="button"
+              id="cerrarPrompt"
+              class="rounded-lg border border-[#1e1e1e]/20 px-3 py-1.5 text-sm transition hover:bg-[#1e1e1e]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e1e1e]/35"
+            >
+              Cerrar
+            </button>
+          </header>
+
+          <div class="px-5 pb-5 pt-4 sm:px-7 sm:pb-7">
+            <p class="text-sm text-[#1e1e1e]/70">
+              Vista previa de
+              <span class="font-semibold">prompt.txt</span>
+            </p>
+
+            <iframe
+              id="marcoPrompt"
+              title="Vista de prompt.txt"
+              src="about:blank"
+              class="mt-3 h-[60vh] w-full rounded-2xl border border-[#1e1e1e]/12 bg-[#fdfbf7]"
+            ></iframe>
+
+            <pre
+              id="contenidoPrompt"
+              class="mt-3 hidden max-h-[60vh] overflow-auto rounded-2xl border border-[#1e1e1e]/12 bg-[#fdfbf7] p-4 text-sm leading-relaxed text-[#1e1e1e]"
+            ></pre>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              <a
+                href="prompt.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-lg border border-[#1e1e1e]/18 px-3 py-2 text-sm transition hover:bg-[#1e1e1e]/5"
+              >
+                Abrir en pestaña nueva
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </dialog>
+
+    <script>
+      const abrirPrompt = document.getElementById("abrirPrompt");
+      const cerrarPrompt = document.getElementById("cerrarPrompt");
+      const modalPrompt = document.getElementById("modalPrompt");
+      const fondoModalPrompt = document.getElementById("fondoModalPrompt");
+      const contenidoPrompt = document.getElementById("contenidoPrompt");
+      const marcoPrompt = document.getElementById("marcoPrompt");
+
+      let promptCargado = false;
+
+      function mostrarModalPrompt() {
+        modalPrompt.classList.remove("hidden");
+        modalPrompt.showModal();
+        document.body.classList.add("overflow-hidden");
+      }
+
+      function ocultarModalPrompt() {
+        modalPrompt.close();
+        modalPrompt.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+      }
+
+      async function cargarPromptSiHaceFalta() {
+        if (promptCargado) {
+          return;
+        }
+
+        marcoPrompt.src = "prompt.txt";
+        promptCargado = true;
+      }
+
+      async function activarFallbackTexto() {
+        contenidoPrompt.classList.remove("hidden");
+        marcoPrompt.classList.add("hidden");
+        contenidoPrompt.textContent = "Cargando contenido...";
+
+        try {
+          const respuesta = await fetch("prompt.txt", { cache: "no-store" });
+
+          if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el archivo.");
+          }
+
+          const texto = await respuesta.text();
+          contenidoPrompt.textContent = texto || "El archivo está vacío.";
+        } catch (_error) {
+          contenidoPrompt.textContent =
+            "No se pudo mostrar prompt.txt en el modal. Podés abrirlo en una pestaña nueva con el botón inferior.";
+        }
+      }
+
+      marcoPrompt.addEventListener("error", () => {
+        activarFallbackTexto();
+      });
+
+      abrirPrompt.addEventListener("click", async () => {
+        contenidoPrompt.classList.add("hidden");
+        marcoPrompt.classList.remove("hidden");
+        mostrarModalPrompt();
+        await cargarPromptSiHaceFalta();
+      });
+
+      cerrarPrompt.addEventListener("click", ocultarModalPrompt);
+      fondoModalPrompt.addEventListener("click", ocultarModalPrompt);
+
+      document.addEventListener("keydown", (evento) => {
+        if (
+          evento.key === "Escape" &&
+          !modalPrompt.classList.contains("hidden")
+        ) {
+          ocultarModalPrompt();
+        }
+      });
+    </script>
+  </body>
+</html>
