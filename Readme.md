@@ -2,52 +2,59 @@
 
 - **Autor:** Valeria Mansueto Galeano
 - **Materia:** Desarrollo de Sistemas Web (Front End) - IFTS N.°29
-- **Despliegue Unificado (Vercel):** [Link al despliegue](https://pfo-2-escritura-creativa-bso3.vercel.app/)
+- **Despliegue Unificado (Vercel):** <a href="https://pfo-2-escritura-creativa-bso3.vercel.app/" target="_blank" rel="noopener noreferrer">Link al despliegue</a>
 
 ---
 
 ## 📝 Prompt Utilizado
 
 ```text
-Actúa como un Desarrollador Frontend Senior experto en UI/UX, especializado en conversiones SaaS y Tailwind CSS avanzado.
+You are an elite Frontend Engineer and Senior UI/UX Designer. Your task is to generate a fully functional, production-ready, single-file Landing Page for an exclusive Creative Writing Workshop. The main feature is an interactive, ultra-minimalist client-side "Biometric Personal Diary".
 
-<task>
-Tu objetivo es desarrollar el código completo, funcional y en un solo archivo (HTML5) para la Landing Page de un sistema SaaS multi-tenant diseñado para la gestión de centros de fitness y gimnasios.
-</task>
+<system_constraints>
+- Provide the entire solution in a SINGLE, SELF-CONTAINED `index.html` file.
+- Include all CSS inside a `<style>` tag using Tailwind CSS via CDN, and all JavaScript inside a `<script>` tag.
+- CRITICAL: Do NOT use any placeholders, shortcuts, or `// TODO` comments. Every feature, library initialization, loop, and visual transition must be 100% written, functional, and complete.
+- LANGUAGE RULE: Every word visible to the user on the website UI (buttons, headings, texts, forms, placeholders, alerts) MUST be entirely in Spanish, even though these instructions are in English.
+- The project will be deployed directly to Vercel and must run entirely on the client-side.
+</system_constraints>
 
-<design_system>
-Debes aplicar estrictamente el siguiente esquema de colores usando valores arbitrarios de Tailwind (ej. `bg-[#090d16]` o definiéndolos en la configuración de Tailwind en el script):
-- primary: "#ec4899" (Cyber neon pink - usar para CTAs principales y acentos fuertes)
-- secondary: "#06b6d4" (Neon cyan - usar para iconos, bordes activos y hover states)
-- accent: "#eab308" (Volt gold - usar para insignias, estrellas de reseñas o alertas)
-- bgSpace: "#090d16" (Ultra dark space - usar como color de fondo principal de la página)
-- textCrisp: "#f8fafc" (Crisp text - usar para párrafos y encabezados generales)
-- cardBg: "#131a2b" (Card dark navy - usar para fondos de tarjetas, formularios y secciones destacadas)
-</design_system>
+<context>
+The website promotes a premium Creative Writing Workshop. To guarantee absolute privacy, the site features an experimental digital diary that displays text ONLY when the registered owner's face is actively present in front of the webcam.
+</context>
 
-<requirements>
-La Landing Page debe contener las siguientes secciones semánticas en este orden exacto:
-1. Header: Barra de navegación pegajosa (sticky) con el logo a la izquierda, enlaces al centro y un botón CTA "Probar Gratis" a la derecha.
-2. Hero Section: Título principal de alto impacto orientado a dueños de gimnasios, subtítulo descriptivo, CTA dual ("Comenzar ahora" y "Ver Demo") y una representación visual del software (puede ser un contenedor estilizado que simule un dashboard).
-3. About Us / Contexto: Breve sección explicando la misión de modernizar la gestión deportiva.
-4. Características (Features): Un grid de al menos 3x2 tarjetas que destaquen módulos clave (ej. gestión de miembros, facturación recurrente, reservas de clases, métricas en tiempo real).
-5. Testimonios: Carrusel o grid (min 3) de reseñas de clientes con estilo tarjeta.
-6. Formulario de Contacto: Un formulario maquetado visualmente (nombre, gimnasio, email, mensaje, botón de envío) dentro de un contenedor tipo tarjeta.
-7. Footer: Enlaces rápidos, copyright y enlaces simulados a redes sociales.
-</requirements>
+<ui_design_system>
+- Style: Ultra-minimalist, literary, clean, resembling high-quality book paper.
+- Palette: Warm off-white/bone background (`#fdfbf7` or `#f4f1ea`), pure dark charcoal/black text (`#1e1e1e`), and elegant, subtle borders. Strictly NO heavy dark cards, glowing gradients, or cyberpunk elements.
+- Layout: The interactive writing space must feel like writing directly "on the same continuous sheet of paper" where the pencil-drawn face background resides. No separate floating modal containers or boxed viewports over the face.
+</ui_design_system>
 
-<technical_constraints>
-1. Cero dependencias locales: Utiliza Tailwind CSS a través de su script CDN oficial (`<script src="https://cdn.tailwindcss.com"></script>`).
-2. Interactividad y Animaciones:
-   - Utiliza clases nativas de Tailwind para hover, focus y transiciones (`transition-all`, `hover:scale-105`, `duration-300`).
-   - Incluye un bloque `<style>` en el `<head>` con animaciones CSS personalizadas (`@keyframes` para flotación suave del dashboard en el Hero, efectos de "glow" (resplandor) en botones usando `box-shadow` con los colores neón, y fade-in al hacer scroll usando animación simple on-load).
-3. Completitud Estricta: NO omitas código. Está estrictamente prohibido usar marcadores de posición como "<!-- resto del código -->" o "/* CSS goes here */". El archivo generado debe poder renderizarse perfectamente al abrirlo en el navegador.
-4. Accesibilidad y Responsividad: Asegúrate de usar la directiva `md:` y `lg:` de Tailwind para garantizar que el diseño cambie correctamente de móvil (1 columna) a desktop (multiespacio).
-</technical_constraints>
+<biometric_privacy_logic>
+- External Libraries: Load `face-api.js` via official CDN: https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js
+- Owner Registration: On the very first successful face scan, extract the facial descriptor vector and save it securely in `localStorage` as the "Owner".
+- Active Continuous Lock (Crucial): Implement a continuous detection loop.
+  1. If NO face is detected (e.g., camera covered), immediately hide or heavily blur the text area content with a clean message saying "Diario Bloqueado - Rostro no detectado".
+  2. If a face IS detected, compare its descriptor vector against the stored Owner profile. If the distance exceeds the threshold (meaning it is a different person's face), immediately hide/blur the text to protect privacy.
+  3. Reveal the text seamlessly ONLY when the genuine Owner's face matches and is actively looking at the screen.
+</biometric_privacy_logic>
 
-<output_format>
-Devuelve ÚNICAMENTE el código HTML dentro de un solo bloque de código. No incluyas explicaciones iniciales ni conclusiones. Tu respuesta debe empezar con `<!DOCTYPE html>` y terminar con `</html>`.
-</output_format>
+<mandatory_sections>
+1. HEADER: Minimalist top navigation bar with clean text links in Spanish (#inicio, #taller, #privacidad, #testimonios, #contacto).
+2. HERO SECTION (#inicio): Minimalist layout featuring an evocative literary title in Spanish (e.g., "Tu mente, tus reglas. Un espacio de escritura blindado por tu mirada") and a clean, elegant CTA button to activate the system.
+3. ABOUT THE WORKSHOP (#taller): A beautiful, editorial-style description of the Creative Writing Workshop and how this tool helps authors write without inhibitions.
+4. PRIVACY WARNING (#privacidad): A clear section explaining that facial recognition runs 100% locally in the browser. Explicitly warn the user in Spanish that the content will instantly disappear if they block the webcam or if someone else looks at the screen.
+5. INTERACTIVE SECTION:
+   - Paper Canvas Background: A hidden video feed that continuously processes frames into a visible `<canvas>`. This canvas must apply a real-time charcoal/pencil-sketch filter (detecting edges/lines) of the user's face, rendered with very low opacity directly onto the main bone-colored background sheet.
+   - The Diary Canvas: A completely transparent, full-width elegant textarea sitting directly *on top* of the pencil-sketch background. Writing should look like it's being inked directly onto the paper with your sketched face underneath.
+   - Expression-Based Prompts: Use face-api's emotion or landmark analysis. When the user requests inspiration, dynamically read their facial expression/state and display an inspiring trigger sentence in Spanish tailored to that mood (e.g., if looking serious/sad: dynamic dramatic prompts; if neutral: mysterious prompts) to beat writer's block.
+   - Persistence: A discrete "Guardar Entrada" button that commits text to `localStorage`. Automatically reload it when the owner unlocks the section.
+   - Camera Fallback: An elegant fallback password input ("admin123") in Spanish for environments without a camera.
+6. TESTIMONIALS (#testimonios): 3 static, realistic reviews in Spanish from former students describing how the workshop and the biometric sheet unlocked their creativity.
+7. REGISTRATION FORM (#contacto): A permanently visible, beautiful minimalist form dedicated exclusively to "Inscripción a los Talleres de Escritura".
+8. FOOTER: Clean typography with social links and copyright notices in Spanish.
+</mandatory_sections>
+
+Please output the complete, raw, un-truncated HTML code now.
 ```
 
 ---
